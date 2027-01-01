@@ -1,0 +1,11 @@
+{
+  "_id": 201,
+  "fullName": "Azhar Kalymbet",
+  "studentId": "SE2025001",
+  "group": "SE-2534",
+  "contact": {
+    "email": "azhar@example.com",
+    "phone": "+77012345678"
+  },
+  "status": "active"
+}
