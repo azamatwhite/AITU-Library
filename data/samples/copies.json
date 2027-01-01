@@ -1,7 +1,16 @@
-{
-  "_id": 101,
-  "bookId": 1,
-  "barcode": "AITU-000101",
-  "status": "borrowed",
-  "shelf": "A-12"
-}
+[
+  {
+    "_id": 101,
+    "bookId": 1,
+    "barcode": "AITU-000101",
+    "status": "borrowed",
+    "shelf": "A-12"
+  },
+  {
+    "_id": 102,
+    "bookId": 1,
+    "barcode": "AITU-000102",
+    "status": "available",
+    "shelf": "A-12"
+  }
+]
