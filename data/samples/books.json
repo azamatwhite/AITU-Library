@@ -1,0 +1,10 @@
+{
+  "_id": 1,
+  "title": "Clean Code",
+  "author": "Robert C. Martin",
+  "isbn": "9780132350884",
+  "category": "Programming",
+  "publicationYear": 2008,
+  "totalCopies": 5,
+  "availableCopies": 2
+}

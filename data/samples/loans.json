@@ -1,0 +1,14 @@
+{
+  "_id": 301,
+  "memberId": 201,
+  "copyId": 101,
+  "bookTitle": "Clean Code",
+  "loanDate": {
+    "$date": "2026-12-25T09:00:00Z"
+  },
+  "dueDate": {
+    "$date": "2027-01-08T09:00:00Z"
+  },
+  "returnDate": null,
+  "status": "active"
+}
