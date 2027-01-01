@@ -28,9 +28,9 @@
     } else {
       if (!newBook) throw new Error("Book not found. Supply NEW_BOOK to register a new title");
       const { title, author, isbn, category, publicationYear } = newBook;
-      if (!/^\d{13}$/.test(isbn ?? "") || [...isbn].reduce(
-        (sum, digit, index) => sum + Number(digit) * (index % 2 ? 3 : 1), 0
-      ) % 10 !== 0) throw new Error("Invalid ISBN-13 checksum");
+      if (typeof isbn !== "string" || !/^\d{13}$/.test(isbn)) {
+        throw new Error("ISBN must contain exactly 13 digits");
+      }
       library.books.insertOne({ _id: bookId, title, author, isbn, category,
         publicationYear: midterm.integer("Publication year", String(publicationYear)),
         totalCopies: count, availableCopies: count });
