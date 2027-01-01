@@ -1,0 +1,621 @@
+--- before ---
+{
+  "counts": {
+    "copies": 396,
+    "books": 120,
+    "loans": 788,
+    "members": 160,
+    "reservations": 180
+  },
+  "references": [
+    {
+      "link": "copies.bookId -> books._id",
+      "violations": 0
+    },
+    {
+      "link": "loans.memberId -> members._id",
+      "violations": 0
+    },
+    {
+      "link": "loans.copyId -> copies._id",
+      "violations": 0
+    },
+    {
+      "link": "reservations.memberId -> members._id",
+      "violations": 0
+    },
+    {
+      "link": "reservations.bookId -> books._id",
+      "violations": 0
+    }
+  ],
+  "stockMismatches": []
+}
+
+--- validation ---
+121 Document failed validation
+{
+  failingDocumentId: 9999,
+  details: {
+    operatorName: '$and',
+    clausesNotSatisfied: [
+      {
+        index: 0,
+        details: {
+          operatorName: '$jsonSchema',
+          schemaRulesNotSatisfied: [
+            {
+              operatorName: 'properties',
+              propertiesNotSatisfied: [
+                {
+                  propertyName: 'availableCopies',
+                  details: [
+                    {
+                      operatorName: 'minimum',
+                      specifiedAs: {
+                        minimum: 0
+                      },
+                      reason: 'comparison failed',
+                      consideredValue: -3
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+
+--- 01 ---
+Q01 / O1 — Search book titles
+[
+  {
+    "_id": 1,
+    "title": "Database Design Foundations",
+    "author": "Morgan Example",
+    "category": "Databases",
+    "availableCopies": 5
+  }
+]
+
+--- 02 ---
+Q02 / O2 — Book availability
+{
+  "_id": 1,
+  "title": "Database Design Foundations",
+  "totalCopies": 6,
+  "availableCopies": 5
+}
+
+--- 03 ---
+Q03 / O3 — Borrow book
+{
+  "_id": 9001,
+  "copyId": 1,
+  "memberId": 1,
+  "bookTitle": "Database Design Foundations",
+  "loanDate": {
+    "$date": "2027-01-01T18:07:02.242Z"
+  },
+  "dueDate": {
+    "$date": "2027-01-15T18:07:02.242Z"
+  },
+  "returnDate": null,
+  "status": "active"
+}
+
+--- stock03 ---
+Q02 / O2 — Book availability
+{
+  "_id": 1,
+  "title": "Database Design Foundations",
+  "totalCopies": 6,
+  "availableCopies": 4
+}
+
+--- 05 ---
+Q05 / O5 — Active loans
+[
+  {
+    "_id": 9001,
+    "copyId": 1,
+    "bookTitle": "Database Design Foundations",
+    "loanDate": {
+      "$date": "2027-01-01T18:07:02.242Z"
+    },
+    "dueDate": {
+      "$date": "2027-01-15T18:07:02.242Z"
+    }
+  }
+]
+
+--- 04 ---
+Q04 / O4 — Return book
+{
+  "loanId": 9001,
+  "copyId": 1,
+  "bookId": 1,
+  "availableCopies": 5,
+  "returnDate": {
+    "$date": "2027-01-01T18:07:03.221Z"
+  }
+}
+
+--- stock04 ---
+Q02 / O2 — Book availability
+{
+  "_id": 1,
+  "title": "Database Design Foundations",
+  "totalCopies": 6,
+  "availableCopies": 5
+}
+
+--- 06 ---
+Q06 / O6 — Create reservation
+{
+  "reservation": {
+    "_id": 901,
+    "memberId": 1,
+    "bookId": 1,
+    "createdAt": {
+      "$date": "2027-01-01T18:07:03.940Z"
+    },
+    "status": "pending"
+  },
+  "created": true
+}
+
+--- 07a ---
+Q07 / O7 — Loan history
+{
+  "memberId": 1,
+  "history": [
+    {
+      "bookTitle": "Database Design Foundations",
+      "loanDate": {
+        "$date": "2027-01-01T18:07:02.242Z"
+      },
+      "dueDate": {
+        "$date": "2027-01-15T18:07:02.242Z"
+      },
+      "returnDate": {
+        "$date": "2027-01-01T18:07:03.221Z"
+      },
+      "status": "returned",
+      "barcode": "AITU-000001"
+    },
+    {
+      "bookTitle": "Programming Field Guide, volume 8",
+      "status": "returned",
+      "loanDate": {
+        "$date": "2026-09-12T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-09-26T00:00:00Z"
+      },
+      "returnDate": {
+        "$date": "2026-09-22T00:00:00Z"
+      },
+      "barcode": "AITU-000043"
+    },
+    {
+      "bookTitle": "Design Field Guide, volume 41",
+      "status": "returned",
+      "loanDate": {
+        "$date": "2026-08-30T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-09-13T00:00:00Z"
+      },
+      "returnDate": {
+        "$date": "2026-09-09T00:00:00Z"
+      },
+      "barcode": "AITU-000160"
+    },
+    {
+      "bookTitle": "Design Foundations, volume 95",
+      "status": "returned",
+      "loanDate": {
+        "$date": "2026-08-28T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-09-11T00:00:00Z"
+      },
+      "returnDate": {
+        "$date": "2026-09-07T00:00:00Z"
+      },
+      "barcode": "AITU-000320"
+    }
+  ]
+}
+
+--- 07 ---
+Q07 / O7 — Loan history
+{
+  "memberId": 21,
+  "history": [
+    {
+      "bookTitle": "Systems Foundations, volume 4",
+      "status": "active",
+      "loanDate": {
+        "$date": "2026-12-07T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "returnDate": null,
+      "barcode": "AITU-000020"
+    },
+    {
+      "bookTitle": "Design Field Guide, volume 11",
+      "status": "returned",
+      "loanDate": {
+        "$date": "2026-10-09T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-10-23T00:00:00Z"
+      },
+      "returnDate": {
+        "$date": "2026-10-19T00:00:00Z"
+      },
+      "barcode": "AITU-000066"
+    },
+    {
+      "bookTitle": "Systems Foundations, volume 4",
+      "status": "returned",
+      "loanDate": {
+        "$date": "2026-09-10T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-09-24T00:00:00Z"
+      },
+      "returnDate": {
+        "$date": "2026-09-20T00:00:00Z"
+      },
+      "barcode": "AITU-000023"
+    },
+    {
+      "bookTitle": "Design Foundations, volume 35",
+      "status": "returned",
+      "loanDate": {
+        "$date": "2026-08-28T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-09-11T00:00:00Z"
+      },
+      "returnDate": {
+        "$date": "2026-09-07T00:00:00Z"
+      },
+      "barcode": "AITU-000140"
+    },
+    {
+      "bookTitle": "Systems Handbook, volume 88",
+      "status": "returned",
+      "loanDate": {
+        "$date": "2026-08-26T00:00:00Z"
+      },
+      "dueDate": {
+        "$date": "2026-09-09T00:00:00Z"
+      },
+      "returnDate": {
+        "$date": "2026-09-05T00:00:00Z"
+      },
+      "barcode": "AITU-000300"
+    }
+  ]
+}
+
+--- 08 ---
+Q08 / O8 — Register copies
+{
+  "inserted": 2,
+  "book": {
+    "_id": 121,
+    "title": "Reproducible Data Imports",
+    "author": "Alex Example",
+    "isbn": "9780009999999",
+    "category": "Databases",
+    "publicationYear": 2026,
+    "totalCopies": 2,
+    "availableCopies": 2
+  }
+}
+
+--- 09a ---
+Q09 / O9 — Overdue loans
+{
+  "cutoff": {
+    "$date": "2027-01-01T00:00:00Z"
+  },
+  "rows": [
+    {
+      "memberId": 21,
+      "bookTitle": "Systems Foundations, volume 4",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader21@example.org"
+    },
+    {
+      "memberId": 46,
+      "bookTitle": "Programming Field Guide, volume 8",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader46@example.org"
+    },
+    {
+      "memberId": 71,
+      "bookTitle": "Mathematics Field Guide, volume 12",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader71@example.org"
+    },
+    {
+      "memberId": 120,
+      "bookTitle": "Networks Handbook, volume 27",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader120@example.org"
+    },
+    {
+      "memberId": 145,
+      "bookTitle": "Design Foundations, volume 35",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader145@example.org"
+    },
+    {
+      "memberId": 10,
+      "bookTitle": "Databases Workbook, volume 43",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader10@example.org"
+    },
+    {
+      "memberId": 35,
+      "bookTitle": "Networks Case Studies, volume 51",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader35@example.org"
+    },
+    {
+      "memberId": 59,
+      "bookTitle": "Design Handbook, volume 59",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader59@example.org"
+    },
+    {
+      "memberId": 84,
+      "bookTitle": "Databases Field Guide, volume 67",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader84@example.org"
+    },
+    {
+      "memberId": 109,
+      "bookTitle": "Networks Workbook, volume 75",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader109@example.org"
+    },
+    {
+      "memberId": 134,
+      "bookTitle": "Design Case Studies, volume 83",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader134@example.org"
+    },
+    {
+      "memberId": 159,
+      "bookTitle": "Databases Foundations, volume 91",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader159@example.org"
+    },
+    {
+      "memberId": 23,
+      "bookTitle": "Networks Field Guide, volume 99",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader23@example.org"
+    },
+    {
+      "memberId": 48,
+      "bookTitle": "Design Workbook, volume 107",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader48@example.org"
+    },
+    {
+      "memberId": 73,
+      "bookTitle": "Databases Handbook, volume 115",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader73@example.org"
+    },
+    {
+      "memberId": 17,
+      "bookTitle": "Networks Foundations, volume 3",
+      "dueDate": {
+        "$date": "2026-12-25T00:00:00Z"
+      },
+      "email": "reader17@example.org"
+    },
+    {
+      "memberId": 42,
+      "bookTitle": "Databases Field Guide, volume 7",
+      "dueDate": {
+        "$date": "2026-12-25T00:00:00Z"
+      },
+      "email": "reader42@example.org"
+    },
+    {
+      "memberId": 67,
+      "bookTitle": "Design Field Guide, volume 11",
+      "dueDate": {
+        "$date": "2026-12-25T00:00:00Z"
+      },
+      "email": "reader67@example.org"
+    },
+    {
+      "memberId": 91,
+      "bookTitle": "Design Workbook, volume 17",
+      "dueDate": {
+        "$date": "2026-12-25T00:00:00Z"
+      },
+      "email": "reader91@example.org"
+    },
+    {
+      "memberId": 116,
+      "bookTitle": "Programming Handbook, volume 26",
+      "dueDate": {
+        "$date": "2026-12-25T00:00:00Z"
+      },
+      "email": "reader116@example.org"
+    }
+  ]
+}
+
+--- 09 ---
+Q09 / O9 — Overdue loans
+{
+  "cutoff": {
+    "$date": "2027-01-01T00:00:00Z"
+  },
+  "rows": [
+    {
+      "memberId": 21,
+      "bookTitle": "Systems Foundations, volume 4",
+      "dueDate": {
+        "$date": "2026-12-21T00:00:00Z"
+      },
+      "email": "reader21@example.org"
+    }
+  ]
+}
+
+--- 10 ---
+Q10 / O10 — Update member profile
+{
+  "memberId": 1,
+  "matched": 1,
+  "modified": 1
+}
+
+--- driver ---
+Q01 via Node.js: [{"_id":1,"title":"Database Design Foundations","author":"Morgan Example","availableCopies":5}]
+Q06 via Node.js: {"reservationId":902,"created":true}
+
+--- withdraw ---
+Q06 / O6 — Withdraw reservation
+{
+  "reservationId": 901,
+  "memberId": 1,
+  "deleted": 1
+}
+
+--- title ---
+Extended Reference — Correct catalogue and copied loan title
+{
+  "bookId": 1,
+  "catalogueTitle": "Database Design Fundamentals",
+  "affectedLoanSnapshots": 26
+}
+
+--- after ---
+{
+  "counts": {
+    "copies": 398,
+    "books": 121,
+    "loans": 789,
+    "members": 160,
+    "reservations": 181
+  },
+  "references": [
+    {
+      "link": "copies.bookId -> books._id",
+      "violations": 0
+    },
+    {
+      "link": "loans.memberId -> members._id",
+      "violations": 0
+    },
+    {
+      "link": "loans.copyId -> copies._id",
+      "violations": 0
+    },
+    {
+      "link": "reservations.memberId -> members._id",
+      "violations": 0
+    },
+    {
+      "link": "reservations.bookId -> books._id",
+      "violations": 0
+    }
+  ],
+  "stockMismatches": []
+}
+
+--- verify ---
+{
+  loan: {
+    _id: 9001,
+    copyId: 1,
+    memberId: 1,
+    bookTitle: 'Database Design Fundamentals',
+    loanDate: ISODate('2027-01-01T18:07:02.242Z'),
+    dueDate: ISODate('2027-01-15T18:07:02.242Z'),
+    returnDate: ISODate('2027-01-01T18:07:03.221Z'),
+    status: 'returned'
+  },
+  contact: {
+    email: 'updated@example.org',
+    phone: '+70000000421'
+  },
+  reservations: [
+    {
+      _id: 902,
+      bookId: 1,
+      memberId: 2,
+      createdAt: ISODate('2027-01-01T18:07:06.007Z'),
+      status: 'pending'
+    }
+  ],
+  book: {
+    _id: 1,
+    title: 'Database Design Fundamentals',
+    author: 'Morgan Example',
+    isbn: '9780000000019',
+    category: 'Databases',
+    publicationYear: 1996,
+    totalCopies: 6,
+    availableCopies: 5
+  }
+}
+
+--- failure ---
+MongoServerError: Plan executor error during update :: caused by :: E11000 duplicate key error collection: aitu_midterm.loans index: bookTitle_1 dup key: { bookTitle: "Rollback probe" }
+
+--- rollback ---
+{
+  title: 'Database Design Fundamentals',
+  changed: 0
+}

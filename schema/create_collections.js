@@ -14,8 +14,25 @@
     });
   }
 
-  // Reuse the team's existing member and reservation rules.
-  load("data/collection-validators.js");
+  create("members", {
+    _id: int(), fullName: string(100, 2),
+    studentId: { bsonType: "string", minLength: 1 },
+    group: { bsonType: "string", minLength: 1 },
+    contact: {
+      bsonType: "object", required: ["email", "phone"],
+      properties: {
+        email: { bsonType: "string", pattern: "^[^ @]+@[^ @]+[.][^ @]+$" },
+        phone: { bsonType: "string", pattern: "^[+]?[0-9]{7,15}$" }
+      }
+    },
+    status: { enum: ["active", "blocked"] }
+  });
+  create("reservations", {
+    _id: int(), memberId: int(), bookId: int(), createdAt: date,
+    status: { enum: ["pending", "fulfilled", "cancelled"] }
+  });
+  db.members.createIndex({ studentId: 1 }, { unique: true });
+  db.reservations.createIndex({ bookId: 1, status: 1, createdAt: 1 });
   create("books", {
     _id: int(),
     title: string(250),

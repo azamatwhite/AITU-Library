@@ -1,9 +1,19 @@
-// Q06 | A3 operation 6 | Can an active member reserve this edition?
+// Q06 | A3 operation 6 | Can an active member reserve a title or withdraw a pending request?
 // Requires the unique partial index on { memberId: 1, bookId: 1 } for pending reservations.
 (() => {
   load("queries/midterm/common.js");
   const _id = midterm.integer("RESERVATION_ID");
   const memberId = midterm.integer("MEMBER_ID");
+  if (process.env.ACTION === "withdraw") {
+    const result = db.reservations.deleteOne({ _id, memberId, status: "pending" });
+    midterm.output("Q06 / O6 — Withdraw reservation", {
+      reservationId: _id, memberId, deleted: result.deletedCount
+    });
+    return;
+  }
+  if (process.env.ACTION && process.env.ACTION !== "reserve") {
+    throw new Error("Use reserve or withdraw");
+  }
   const bookId = midterm.integer("BOOK_ID");
   const createdAt = new Date();
   const result = midterm.transaction(library => {

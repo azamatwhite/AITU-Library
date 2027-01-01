@@ -1,3 +1,4 @@
+// Assignment 3 only. For the Midterm, use schema/create_collections.js instead.
 // MongoDB collection validators and indexes for AITU Library.
 // Run with mongosh in a new test database. Existing collections need collMod instead.
 // Application logic must check that reservation references exist.
